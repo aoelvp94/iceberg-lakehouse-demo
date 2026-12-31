@@ -1,0 +1,5 @@
+Iceberg Lakehouse Demo
+Copyright 2026 Aldo Escobar
+
+This product includes software developed for demonstrating Apache Iceberg
+lakehouse patterns with dbt and multiple orchestrators.

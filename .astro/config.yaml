@@ -1,0 +1,6 @@
+api-server:
+    port: "8080"
+project:
+    name: iceberg-lakehouse-demo
+webserver:
+    port: 8080
