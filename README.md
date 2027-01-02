@@ -62,10 +62,15 @@ erDiagram
 ## Quickstart
 
 ```bash
-just setup        # create .env
-just up           # Airflow + RustFS + Postgres + Superset + Jupyter + Streamlit
-just check        # ✔ / ✘ per system and data layer
+just demo
+```
+
+That one command creates `.env`, starts Airflow, RustFS, Postgres, Superset, Jupyter, and Streamlit, loads the first batch, builds the Superset dashboards, and checks every layer. To go step by step:
+
+```bash
+just up           # start the stack
 just demo-initial # write the initial batch, trigger ingest, build Superset dashboards
+just check        # ✔ / ✘ per system and data layer
 ```
 
 `lakehouse_ingest` updates asset `iceberg_raw`, which triggers `lakehouse_dbt_duckdb` and `lakehouse_dbt_postgres`.
