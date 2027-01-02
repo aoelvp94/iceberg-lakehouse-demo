@@ -12,6 +12,13 @@ default:
 
 # ─── lifecycle ──────────────────────────────────────────────────────────────
 
+# Start here: bring everything up, load the first batch, build the dashboards, check every layer
+demo: up demo-initial
+    #!/usr/bin/env bash
+    # both dbt DAGs run in the background: give them up to 15 minutes
+    for _ in $(seq 60); do just check >/dev/null 2>&1 && break; sleep 15; done
+    just check
+
 # First time only: create .env from the example
 setup:
     @test -f .env || cp .env.example .env
@@ -62,7 +69,8 @@ urls:
 check:
     #!/usr/bin/env bash
     ok()  { printf "  \033[32m✔\033[0m %-22s %s\n" "$1" "$2"; }
-    ko()  { printf "  \033[31m✘\033[0m %-22s %s\n" "$1" "$2"; }
+    failed=0
+    ko()  { printf "  \033[31m✘\033[0m %-22s %s\n" "$1" "$2"; failed=1; }
     http() { [ "$(curl -s -o /dev/null -w '%{http_code}' "$2")" = 200 ] && ok "$1" "$2" || ko "$1" "$2 (not answering: it may still be starting, wait a minute; otherwise just up)"; }
     echo "Services"
     http "Airflow"   http://localhost:8080/api/v2/monitor/health
@@ -79,6 +87,7 @@ check:
     [ "${n:-0}" -ge 5 ] && ok "Postgres gold" "$n tables" || ko "Postgres gold" "${n:-0} tables (wait for lakehouse_dbt_postgres)"
     n=$(uv run -q --with duckdb python -c "import duckdb; print(duckdb.connect('include/data/warehouse.duckdb', read_only=True).sql(\"select count(*) from information_schema.tables where table_schema = 'gold'\").fetchall()[0][0])" 2>/dev/null)
     [ "${n:-0}" -ge 5 ] && ok "DuckDB gold" "$n tables" || ko "DuckDB gold" "${n:-0} tables (wait for lakehouse_dbt_duckdb, or file locked by dbt)"
+    exit $failed
 
 # Check out prefect and kestra next to this repo (git worktree), ready to run side by side.
 # Then: cd <dir>/lakehouse-prefect && just up   (same in lakehouse-kestra). See docs/orchestrators.md
@@ -97,6 +106,8 @@ generate scenario="initial":
 
 # Run the transfer operators (landing -> Iceberg). mode: append | upsert
 ingest mode="append":
+    @# right after `just up` the DAGs may not be registered yet, and unpausing a missing DAG fails silently
+    @for _ in $(seq 30); do [ "$(astro dev run dags list -o plain 2>/dev/null | grep -c '^lakehouse_')" -ge 3 ] && break; echo "  waiting for Airflow to register the DAGs…"; sleep 5; done
     astro dev run dags unpause lakehouse_ingest >/dev/null
     astro dev run dags unpause lakehouse_dbt_duckdb >/dev/null
     astro dev run dags unpause lakehouse_dbt_postgres >/dev/null
@@ -217,7 +228,6 @@ test-dags:
 
 # dbt data tests + unit tests on both engines
 test-dbt:
-    just dbt build --target duckdb --select "test_type:unit"
     just dbt test --target duckdb
     just dbt test --target postgres
 
