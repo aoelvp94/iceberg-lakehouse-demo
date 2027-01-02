@@ -4,7 +4,7 @@ The lakehouse is the same on every branch. What changes is **who orchestrates** 
 
 | Branch | Orchestrator | How dbt runs | Chain dbt after ingest | BI |
 |---|---|---|---|---|
-| `main` | **Airflow 3.3** (Astro CLI) | **Cosmos**: one task per model + its tests | **Assets**: `lakehouse_ingest` updates `iceberg_raw` and that triggers both dbt DAGs | **Superset** (+ Streamlit as an Airflow plugin) |
+| `main` | **Airflow 3.4** (Astro CLI) | **Cosmos**: one task per model + its tests | **Assets**: `lakehouse_ingest` updates `iceberg_raw` and that triggers both dbt DAGs | **Superset** (+ Streamlit as an Airflow plugin) |
 | `prefect` | **Prefect 3** | **prefect-dbt** (`PrefectDbtRunner`): one task per dbt node | **Subflows** inside the same flow | **Streamlit** |
 | `kestra` | **Kestra** | **DbtCLI**: one task that runs `dbt build` in a container | **Flow triggers**: dbt flows listen for ingest `SUCCESS` | **Metabase** |
 

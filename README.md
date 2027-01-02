@@ -8,7 +8,7 @@ Business logic is the same on every branch; only the orchestrator and BI tool ch
 
 | Branch | Orchestrator | dbt | BI |
 |---|---|---|---|
-| `main` | **Airflow 3.3** (Astro CLI) | Cosmos (`DbtTaskGroup`) | **Superset** |
+| `main` | **Airflow 3.4** (Astro CLI) | Cosmos (`DbtTaskGroup`) | **Superset** |
 | `prefect` | **Prefect 3** | `prefect-dbt` (`PrefectDbtRunner`) | **Streamlit** |
 | `kestra` | **Kestra** | `io.kestra.plugin.dbt.cli.DbtCLI` | **Metabase** |
 
@@ -151,6 +151,6 @@ On startup, read-only connections **Warehouse Postgres** and **Warehouse DuckDB*
 
 ## Versions
 
-Astro Runtime 3.3 (Airflow 3.3) · astronomer-cosmos ≥ 1.15 · pyiceberg ≥ 0.11.1 · dbt-core 1.x + dbt-duckdb + dbt-postgres · DuckDB ≥ 1.5.4 · Postgres 18.
+Astro Runtime 3.4-2 (Airflow 3.4.1) · astronomer-cosmos ≥ 1.15 · pyiceberg ≥ 0.11.1 · dbt-core 1.x + dbt-duckdb + dbt-postgres · DuckDB ≥ 1.5.4 · Postgres 18.
 
 > dbt Fusion (v2) is not used here yet: Cosmos and the dbt-duckdb Iceberg plugin run on dbt Core.

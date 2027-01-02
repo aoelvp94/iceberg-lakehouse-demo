@@ -1,5 +1,5 @@
-# Astro Runtime 3.3 = Airflow 3.3 (https://www.astronomer.io/docs/runtime/runtime-release-notes)
-FROM astrocrpublic.azurecr.io/runtime:3.3-2
+# Astro Runtime 3.4-2 = Airflow 3.4.1 (https://www.astronomer.io/docs/runtime/runtime-release-notes)
+FROM astrocrpublic.azurecr.io/runtime:3.4-2
 
 # dbt lives in its own virtualenv so its dependencies never fight Airflow's.
 # Cosmos calls /usr/local/airflow/dbt_venv/bin/dbt (see include/cosmos_config.py).
